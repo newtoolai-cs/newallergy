@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pollen & Co — Allergy Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F4EEE4;
+    --ink: #1A1A1A;
+    --ink-soft: #5B5B5B;
+    --cream: #FFF8EC;
+    --peach: #FFB89A;
+    --rose: #FF7A9C;
+    --lilac: #C8B6FF;
+    --mint: #A8E6CF;
+    --butter: #FFE57A;
+    --sky: #9FC9FF;
+    --sage: #7FB77E;
+    --coral: #FF6B5B;
+    --shadow: 0 8px 24px rgba(26,26,26,0.08);
+    --shadow-lg: 0 20px 50px rgba(26,26,26,0.14);
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent; }
+
+  html, body{
+    height: 100%;
+    font-family: 'Inter Tight', sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, #FFE0D4 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, #DCD0FF 0%, transparent 40%),
+      radial-gradient(circle at 90% 10%, #FFF3B0 0%, transparent 30%),
+      #F4EEE4;
+    color: var(--ink);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Phone-size container, no mockup bezel, no status bar, no dynamic island */
+  .phone{
+    width: 390px;
+    height: 844px;
+    max-height: 100vh;
+    background: var(--cream);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .screen{
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .view{
+    position: absolute;
+    inset: 0;
+    padding: 28px 24px 110px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(20px);
+    transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1);
+  }
+  .view.active{ opacity: 1; pointer-events: auto; transform: translateX(0); }
+  .view-scroll{
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    padding-bottom: 40px;
+  }
+  .view-scroll::-webkit-scrollbar{ display: none; }
+
+  .brand{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    margin-bottom: 22px;
+  }
+  .brand-mark{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .brand-dot{
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: conic-gradient(from 180deg, var(--rose), var(--butter), var(--mint), var(--lilac), var(--rose));
+    box-shadow: inset 0 0 0 3px var(--cream);
+    animation: slow-spin 18s linear infinite;
+  }
+  @keyframes slow-spin{ to{ transform: rotate(360deg); } }
+  .avatar{
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--peach), var(--rose));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 600; font-size: 13px;
+    box-shadow: var(--shadow);
+    font-family: 'Inter Tight', sans-serif;
+  }
+
+  .hero-label{
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .hero-title{
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 42px;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .hero-title em{
+    font-style: italic;
+    font-weight: 300;
+    background: linear-gradient(120deg, var(--rose), var(--lilac) 60%, var(--sky));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-sub{
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+    max-width: 300px;
+  }
+
+  .ask-card{
+    background: white;
+    border-radius: 24px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ask-card::before{
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, var(--butter) 0%, transparent 70%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .ask-label{
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .ask-input{
+    width: 100%;
+    border: none;
+    outline: none;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--ink);
+    background: transparent;
+    resize: none;
+    min-height: 48px;
+    position: relative;
+  }
+  .ask-input::placeholder{ color: #B8B0A4; font-style: italic; }
+
+  .section-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 4px 2px 14px;
+  }
+  .section-title{
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .section-meta{
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .chip{
+    background: white;
+    border: 1.5px solid transparent;
+    border-radius: 20px;
+    padding: 16px 14px 14px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, background .25s, box-shadow .25s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    color: inherit;
+  }
+  .chip:active{ transform: scale(0.96); }
+  .chip:hover{ transform: translateY(-2px); box-shadow: var(--shadow); }
+  .chip-emoji{
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .chip-name{
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+  .chip-desc{
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+  .chip.selected{
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--cream);
+    transform: translateY(-2px);
+  }
+  .chip.selected .chip-desc{ color: rgba(255,248,236,0.7); }
+  .chip.selected .chip-emoji{ background: var(--cream); }
+
+  .chip[data-color="rose"]   .chip-emoji{ background: #FFD9E2; }
+  .chip[data-color="mint"]   .chip-emoji{ background: #D4F3E4; }
+  .chip[data-color="butter"] .chip-emoji{ background: #FFF1B8; }
+  .chip[data-color="sky"]    .chip-emoji{ background: #D6E9FF; }
+  .chip[data-color="lilac"]  .chip-emoji{ background: #E4DAFF; }
+  .chip[data-color="peach"]  .chip-emoji{ background: #FFE0CF; }
+  .chip[data-color="sage"]   .chip-emoji{ background: #DCEAD5; }
+  .chip[data-color="coral"]  .chip-emoji{ background: #FFD5CE; }
+
+  .analyze{
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+    height: 58px;
+    border: none;
+    border-radius: 20px;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    transition: transform .2s, background .2s, opacity .3s;
+    box-shadow: 0 8px 24px rgba(26,26,26,0.18);
+  }
+  .analyze:hover{ transform: translateY(-2px); }
+  .analyze:active{ transform: translateY(0) scale(0.98); }
+  .analyze[disabled]{ background: #CFC7B8; color: #8A8578; cursor: not-allowed; opacity: 0.7; box-shadow: none; }
+  .analyze .count{
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .analyze[disabled] .count{ background: rgba(255,248,236,0.4); color: #8A8578; }
+
+  .result-header{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+    margin-bottom: 18px;
+  }
+  .back-btn{
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow);
+    transition: transform .2s;
+    font-family: inherit;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .back-btn:hover{ transform: translateX(-3px); }
+  .result-label{
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .diagnosis-card{
+    background: linear-gradient(135deg, #FFE8D6 0%, #FFD0B8 100%);
+    border-radius: 28px;
+    padding: 24px 22px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .diagnosis-card::before{
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -30px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(255,122,156,0.4) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .diagnosis-card::after{
+    content: '';
+    position: absolute;
+    top: -40px; right: -20px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(255,229,122,0.5) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .dx-label{
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8B4A2C;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .dx-name{
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .dx-name em{ font-style: italic; }
+  .dx-desc{
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4A2E1F;
+    position: relative;
+  }
+
+  .meter{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    position: relative;
+  }
+  .meter-label{ font-size: 11px; color: #4A2E1F; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .meter-bar{
+    flex: 1;
+    height: 6px;
+    background: rgba(74,46,31,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill{
+    height: 100%;
+    background: linear-gradient(90deg, var(--sage), var(--butter), var(--coral));
+    border-radius: 4px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .rec-section-title{
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin: 22px 2px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rec-section-title .dot{
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--rose);
+  }
+
+  .rec-list{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rec-item{
+    background: white;
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    transition: transform .25s;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: slide-up .5s forwards;
+  }
+  .rec-item:nth-child(1){ animation-delay: .08s; }
+  .rec-item:nth-child(2){ animation-delay: .16s; }
+  .rec-item:nth-child(3){ animation-delay: .24s; }
+  .rec-item:nth-child(4){ animation-delay: .32s; }
+  .rec-item:nth-child(5){ animation-delay: .40s; }
+  @keyframes slide-up{
+    to{ opacity: 1; transform: translateY(0); }
+  }
+  .rec-item:hover{ transform: translateX(3px); }
+  .rec-icon{
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .rec-content{ flex: 1; }
+  .rec-title{
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    letter-spacing: -0.01em;
+  }
+  .rec-body{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  .med-row{
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+    margin: 0 -4px;
+  }
+  .med-row::-webkit-scrollbar{ display: none; }
+  .med-card{
+    flex-shrink: 0;
+    width: 150px;
+    border-radius: 20px;
+    padding: 16px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .med-card:nth-child(1){ background: #E4DAFF; }
+  .med-card:nth-child(2){ background: #D4F3E4; }
+  .med-card:nth-child(3){ background: #FFE0CF; }
+  .med-pill{
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .med-name{
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+  .med-type{
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .disclaimer{
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: rgba(26,26,26,0.04);
+    border-radius: 14px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .disclaimer-icon{
+    flex-shrink: 0;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+  }
+
+  .floater{
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.6;
+    animation: float 8s ease-in-out infinite;
+  }
+  .floater.f1{ top: 70px; right: -20px; animation-delay: 0s; }
+  .floater.f2{ bottom: 180px; left: -10px; animation-delay: 2s; }
+  @keyframes float{
+    0%, 100%{ transform: translateY(0) rotate(0); }
+    50%{ transform: translateY(-14px) rotate(8deg); }
+  }
+
+  .pollen{
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: drift 6s ease-in-out infinite;
+  }
+  @keyframes drift{
+    0%, 100%{ transform: translate(0,0); }
+    50%{ transform: translate(8px, -8px); }
+  }
+
+  .loading-overlay{
+    position: absolute;
+    inset: 0;
+    background: var(--cream);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .loading-overlay.active{ opacity: 1; pointer-events: auto; }
+  .loading-orb{
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--rose), var(--butter), var(--mint), var(--lilac), var(--sky), var(--rose));
+    animation: spin 1.2s linear infinite;
+    position: relative;
+  }
+  .loading-orb::after{
+    content: '';
+    position: absolute;
+    inset: 8px;
+    background: var(--cream);
+    border-radius: 50%;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .loading-text{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink-soft);
+  }
+
+  .ask-card.has-text .ask-label{ color: var(--rose); }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen">
+
+    <!-- VIEW 1: SYMPTOMS -->
+    <section class="view active" id="view-symptoms">
+      <div class="view-scroll">
+
+        <svg class="floater f1" width="60" height="60" viewBox="0 0 60 60">
+          <path d="M30 8 Q48 20 40 42 Q28 54 14 40 Q8 22 30 8 Z" fill="#A8E6CF" opacity="0.8"/>
+          <path d="M30 8 L26 42" stroke="#7FB77E" stroke-width="1.5" fill="none"/>
+        </svg>
+        <svg class="floater f2" width="44" height="44" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="6" fill="#FFB89A"/>
+          <circle cx="10" cy="14" r="4" fill="#FFD9E2"/>
+          <circle cx="34" cy="16" r="4" fill="#FFE57A"/>
+          <circle cx="12" cy="32" r="4" fill="#C8B6FF"/>
+          <circle cx="32" cy="32" r="4" fill="#9FC9FF"/>
+        </svg>
+
+        <div class="brand">
+          <div class="brand-mark">
+            <div class="brand-dot"></div>
+            <span>Pollen &amp; Co</span>
+          </div>
+          <div class="avatar">AL</div>
+        </div>
+
+        <div class="hero-label">Your companion</div>
+        <h1 class="hero-title">Tell us<br>what's <em>bothering you</em></h1>
+        <p class="hero-sub">Describe how you feel in your own words, or select the symptoms below</p>
+
+        <div class="ask-card" id="askCard">
+          <div class="ask-label">What's bothering you</div>
+          <textarea
+            class="ask-input"
+            id="freeText"
+            placeholder="e.g. every spring I sneeze and my eyes water..."
+            rows="2"
+          ></textarea>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">Symptoms</h2>
+          <span class="section-meta" id="counter">0 selected</span>
+        </div>
+
+        <div class="chip-grid" id="chipGrid">
+          <button class="chip" data-id="sneezing" data-color="rose">
+            <div class="chip-emoji">🤧</div>
+            <div class="chip-name">Sneezing</div>
+            <div class="chip-desc">Sudden or frequent fits</div>
+          </button>
+          <button class="chip" data-id="itching" data-color="mint">
+            <div class="chip-emoji">✋</div>
+            <div class="chip-name">Itchy skin</div>
+            <div class="chip-desc">Irritation, urge to scratch</div>
+          </button>
+          <button class="chip" data-id="runny" data-color="sky">
+            <div class="chip-emoji">💧</div>
+            <div class="chip-name">Runny nose</div>
+            <div class="chip-desc">Clear nasal discharge</div>
+          </button>
+          <button class="chip" data-id="eyes" data-color="lilac">
+            <div class="chip-emoji">👁️</div>
+            <div class="chip-name">Watery eyes</div>
+            <div class="chip-desc">Itching and redness</div>
+          </button>
+          <button class="chip" data-id="rash" data-color="coral">
+            <div class="chip-emoji">🌸</div>
+            <div class="chip-name">Rash</div>
+            <div class="chip-desc">Spots or hives</div>
+          </button>
+          <button class="chip" data-id="cough" data-color="butter">
+            <div class="chip-emoji">🫁</div>
+            <div class="chip-name">Cough</div>
+            <div class="chip-desc">Dry, without phlegm</div>
+          </button>
+          <button class="chip" data-id="swelling" data-color="peach">
+            <div class="chip-emoji">🎈</div>
+            <div class="chip-name">Swelling</div>
+            <div class="chip-desc">Lips, eyelids or face</div>
+          </button>
+          <button class="chip" data-id="breath" data-color="sage">
+            <div class="chip-emoji">🌬️</div>
+            <div class="chip-name">Shortness of breath</div>
+            <div class="chip-desc">Difficult breathing</div>
+          </button>
+        </div>
+
+      </div>
+
+      <button class="analyze" id="analyzeBtn" disabled>
+        <span>Analyze symptoms</span>
+        <div class="count" id="btnCount">0</div>
+      </button>
+    </section>
+
+    <!-- VIEW 2: RESULT -->
+    <section class="view" id="view-result">
+      <div class="view-scroll">
+
+        <div class="result-header">
+          <button class="back-btn" id="backBtn">←</button>
+          <div>
+            <div class="result-label">Analysis result</div>
+          </div>
+        </div>
+
+        <div class="diagnosis-card">
+          <div class="pollen" style="width:12px; height:12px; background:#FF7A9C; top:20px; right:30px; animation-delay:0s;"></div>
+          <div class="pollen" style="width:8px; height:8px; background:#C8B6FF; top:50px; right:60px; animation-delay:1s;"></div>
+          <div class="pollen" style="width:10px; height:10px; background:#FFE57A; bottom:30px; right:20px; animation-delay:2s;"></div>
+
+          <div class="dx-label">Likely condition</div>
+          <h2 class="dx-name" id="dxName">Seasonal <em>allergic</em> rhinitis</h2>
+          <p class="dx-desc" id="dxDesc">Your symptoms are typical of hay fever — an immune response to airborne pollen.</p>
+
+          <div class="meter">
+            <span class="meter-label">confidence</span>
+            <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+            <span class="meter-label" id="meterValue">—</span>
+          </div>
+        </div>
+
+        <h3 class="rec-section-title"><span class="dot" style="background: var(--lilac)"></span>Medication options</h3>
+        <div class="med-row">
+          <div class="med-card">
+            <div class="med-pill">💊</div>
+            <div class="med-name">Antihistamines</div>
+            <div class="med-type">2nd generation</div>
+          </div>
+          <div class="med-card">
+            <div class="med-pill">💦</div>
+            <div class="med-name">Nasal spray</div>
+            <div class="med-type">Corticosteroid</div>
+          </div>
+          <div class="med-card">
+            <div class="med-pill">👁️</div>
+            <div class="med-name">Eye drops</div>
+            <div class="med-type">Anti-allergic</div>
+          </div>
+        </div>
+
+        <h3 class="rec-section-title"><span class="dot" style="background: var(--sage)"></span>What to do now</h3>
+        <div class="rec-list" id="recList"></div>
+
+        <div class="disclaimer">
+          <div class="disclaimer-icon">i</div>
+          <div>This is a preliminary assessment, not a medical diagnosis. Please consult a licensed physician for proper evaluation and treatment.</div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="loading-overlay" id="loading">
+      <div class="loading-orb"></div>
+      <div class="loading-text">Analyzing your symptoms…</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const chips = document.querySelectorAll('.chip');
+  const counter = document.getElementById('counter');
+  const btnCount = document.getElementById('btnCount');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const freeText = document.getElementById('freeText');
+  const askCard = document.getElementById('askCard');
+  const viewSymptoms = document.getElementById('view-symptoms');
+  const viewResult = document.getElementById('view-result');
+  const backBtn = document.getElementById('backBtn');
+  const loading = document.getElementById('loading');
+  const dxName = document.getElementById('dxName');
+  const dxDesc = document.getElementById('dxDesc');
+  const meterFill = document.getElementById('meterFill');
+  const meterValue = document.getElementById('meterValue');
+  const recList = document.getElementById('recList');
+
+  const selected = new Set();
+
+  const diagnoses = {
+    hayfever: {
+      name: 'Seasonal <em>allergic</em> rhinitis',
+      desc: 'Your symptoms are typical of hay fever — an immune response to airborne pollen.',
+      confidence: 82,
+      recs: [
+        { icon:'🚿', bg:'#D6E9FF', title:'Rinse your nose with saline', body:'Clears pollen and soothes the nasal lining' },
+        { icon:'🪟', bg:'#FFF1B8', title:'Keep windows closed during the day', body:'Ventilate after rain or in the evening' },
+        { icon:'🧺', bg:'#FFD9E2', title:'Change clothes when you come home', body:'Pollen clings to fabric and hair — take a shower' },
+        { icon:'🩺', bg:'#DCEAD5', title:'See an allergist', body:'Skin or blood tests will pinpoint the trigger' },
+      ]
+    },
+    skin: {
+      name: 'Contact <em>dermatitis</em> or hives',
+      desc: 'Itching and rash point to a skin-based allergic reaction. Finding the trigger is key.',
+      confidence: 74,
+      recs: [
+        { icon:'🧊', bg:'#D6E9FF', title:'Cool compress', body:'10–15 minutes will ease itching and reduce swelling' },
+        { icon:'🧴', bg:'#FFE0CF', title:'Hypoallergenic moisturizer', body:'Emollients restore the skin barrier' },
+        { icon:'🚫', bg:'#FFD9E2', title:'Avoid hot water', body:'Heat intensifies itching and irritation' },
+        { icon:'📝', bg:'#DCEAD5', title:'Keep a trigger diary', body:'Note foods, cosmetics, fabrics — patterns emerge' },
+      ]
+    },
+    respiratory: {
+      name: 'Allergic <em>respiratory</em> reaction',
+      desc: 'Shortness of breath with other symptoms warrants attention from a pulmonologist.',
+      confidence: 79,
+      recs: [
+        { icon:'⚠️', bg:'#FFD5CE', title:'See a doctor promptly', body:'Breathing difficulty is a signal not to ignore' },
+        { icon:'🌿', bg:'#DCEAD5', title:'Avoid known triggers', body:'Dust, pet dander, strong odors, tobacco smoke' },
+        { icon:'💨', bg:'#D6E9FF', title:'Clean indoor air', body:'A HEPA filter reduces airborne allergens' },
+        { icon:'🧘', bg:'#E4DAFF', title:'Breathing exercises', body:'Slow, controlled breathing can ease bronchospasm' },
+      ]
+    },
+    anaphylaxis: {
+      name: 'Possible <em>severe</em> reaction',
+      desc: 'Combined swelling, breathing difficulty, and rash may indicate a serious allergy.',
+      confidence: 88,
+      recs: [
+        { icon:'🚨', bg:'#FFD5CE', title:'Call emergency services', body:'Swelling with breathing difficulty is urgent' },
+        { icon:'💉', bg:'#FFE0CF', title:'Use epinephrine if prescribed', body:'If you have an auto-injector — use it now' },
+        { icon:'🛋️', bg:'#D6E9FF', title:'Sit or lie down', body:'Raise your legs if you feel lightheaded' },
+        { icon:'📞', bg:'#DCEAD5', title:'Alert someone nearby', body:'Stay with a person until help arrives' },
+      ]
+    },
+    mild: {
+      name: 'Mild <em>allergic</em> reaction',
+      desc: 'Symptoms are mild but worth monitoring — try to identify a possible trigger.',
+      confidence: 65,
+      recs: [
+        { icon:'👃', bg:'#D6E9FF', title:'Saline nasal rinse', body:'Use 2–3 times a day to clear irritants' },
+        { icon:'💊', bg:'#E4DAFF', title:'Over-the-counter antihistamine', body:'Second-generation options are non-drowsy' },
+        { icon:'📓', bg:'#FFF1B8', title:'Find your trigger', body:'Keep a symptom log for about a week' },
+        { icon:'🥗', bg:'#DCEAD5', title:'Monitor how you feel', body:'If it worsens, consult a doctor' },
+      ]
+    }
+  };
+
+  function pickDiagnosis(){
+    const has = id => selected.has(id);
+    if (has('swelling') && has('breath')) return 'anaphylaxis';
+    if (has('breath') || (has('cough') && has('rash'))) return 'respiratory';
+    if (has('rash') || has('itching')) return 'skin';
+    if (has('sneezing') || has('runny') || has('eyes')) return 'hayfever';
+    return 'mild';
+  }
+
+  const textMap = [
+    { re: /sneez/i, id: 'sneezing' },
+    { re: /itch|scratch/i, id: 'itching' },
+    { re: /runny|nose|congest/i, id: 'runny' },
+    { re: /eye|tear|watery/i, id: 'eyes' },
+    { re: /rash|hive|spot|bump/i, id: 'rash' },
+    { re: /cough/i, id: 'cough' },
+    { re: /swell|swollen|puff/i, id: 'swelling' },
+    { re: /breath|wheez|short of/i, id: 'breath' },
+  ];
+
+  function updateUI(){
+    const n = selected.size;
+    counter.textContent = n === 1 ? '1 selected' : `${n} selected`;
+    btnCount.textContent = n;
+    const textHasContent = freeText.value.trim().length > 3;
+    analyzeBtn.disabled = !(n > 0 || textHasContent);
+    askCard.classList.toggle('has-text', textHasContent);
+  }
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const id = chip.dataset.id;
+      if (selected.has(id)) {
+        selected.delete(id);
+        chip.classList.remove('selected');
+      } else {
+        selected.add(id);
+        chip.classList.add('selected');
+      }
+      updateUI();
+    });
+  });
+
+  freeText.addEventListener('input', updateUI);
+
+  analyzeBtn.addEventListener('click', () => {
+    if (selected.size === 0 && freeText.value.trim()) {
+      textMap.forEach(({re, id}) => {
+        if (re.test(freeText.value)) selected.add(id);
+      });
+      if (selected.size === 0) selected.add('sneezing');
+    }
+
+    const key = pickDiagnosis();
+    const dx = diagnoses[key];
+
+    loading.classList.add('active');
+
+    setTimeout(() => {
+      dxName.innerHTML = dx.name;
+      dxDesc.textContent = dx.desc;
+      meterValue.textContent = dx.confidence + '%';
+
+      recList.innerHTML = dx.recs.map(r => `
+        <div class="rec-item">
+          <div class="rec-icon" style="background:${r.bg};">${r.icon}</div>
+          <div class="rec-content">
+            <div class="rec-title">${r.title}</div>
+            <div class="rec-body">${r.body}</div>
+          </div>
+        </div>
+      `).join('');
+
+      viewSymptoms.classList.remove('active');
+      viewResult.classList.add('active');
+
+      setTimeout(() => {
+        meterFill.style.width = dx.confidence + '%';
+      }, 300);
+
+      loading.classList.remove('active');
+    }, 900);
+  });
+
+  backBtn.addEventListener('click', () => {
+    viewResult.classList.remove('active');
+    viewSymptoms.classList.add('active');
+    meterFill.style.width = '0';
+  });
+
+  updateUI();
+</script>
+
+</body>
+</html>
